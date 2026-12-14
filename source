@@ -1,5 +1,5 @@
 -- language: Lua, target: Roblox (Bee Swarm Simulator)
--- Pure Honey Tracker + Atlas Launcher
+-- Pure Honey Tracker + Atlas Launcher (Draggable UI)
 -- Tracks local and server players' Honey and HPH (Honey Per Hour).
 
 local Players = game:GetService("Players")
@@ -85,6 +85,37 @@ function HoneyHub:BuildUI()
     header.Size = UDim2.new(1, 0, 0, 35)
     header.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
     header.Parent = self.Main
+
+    -- Dragging Logic
+    local dragging = false
+    local dragInput, mousePos, framePos
+    
+    header.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            mousePos = input.Position
+            framePos = self.Main.Position
+            
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                end
+            end)
+        end
+    end)
+    
+    header.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            dragInput = input
+        end
+    end)
+    
+    UserInputService.InputChanged:Connect(function(input)
+        if input == dragInput and dragging then
+            local delta = input.Position - mousePos
+            self.Main.Position = UDim2.new(framePos.X.Scale, framePos.X.Offset + delta.X, framePos.Y.Scale, framePos.Y.Offset + delta.Y)
+        end
+    end)
 
     local title = Instance.new("TextLabel")
     title.Size = UDim2.new(1, -60, 1, 0); title.Position = UDim2.new(0, 12, 0, 0)
